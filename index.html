@@ -378,7 +378,7 @@
   <div class="ticker-track" id="tickerTrack">
     <span class="ticker-item">青年AI實戰養成班 <b>1 班已順利結訓</b>，感謝學員參與！</span>
     <span class="ticker-sep">◆</span>
-    <span class="ticker-item"><b>2 班開課延期</b>：原訂 12/21，延後至農曆年後開課，報名資訊敬請把握！</span>
+    <span class="ticker-item" id="c2Ticker"><b>2 班開課延期</b>：原訂 12/21，延後至農曆年後開課，報名資訊敬請把握！</span>
     <span class="ticker-sep">◆</span>
     <span class="ticker-item">完成兩階段培訓，最高可請領 <b>NT$50,000</b> 培訓獎勵金</span>
     <span class="ticker-sep">◆</span>
@@ -445,13 +445,28 @@
         </div>
         <span class="status-badge">已結訓</span>
       </div>
-      <div class="status-card pending">
+      <!-- 2 班（日期未定）：預設顯示的「延期」狀態卡 -->
+      <div class="status-card pending" id="c2Pending">
         <span class="status-ico">📣</span>
         <div class="status-txt">
           <div class="status-k">青年AI實戰養成班 2 班</div>
           <div class="status-v">開課延期：原訂 2026/12/21，延後至農曆年後開課（確切報名與開訓日期另行公告）</div>
         </div>
         <span class="status-badge">延期</span>
+      </div>
+      <!-- 2 班（日期確認後）：自動顯示的倒數計時，預設隱藏，由下方程式切換 -->
+      <div class="countdown" id="c2Countdown" style="display:none">
+        <div class="cd-label" style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:var(--gold-bright)">📣 2 班報名表單開放中</span>
+          <span>課程期間 <b id="c2Period2">--</b>　·　距開課倒數</span>
+          <a href="https://forms.gle/79xXrv7HmVZEvCYy8" target="_blank" rel="noopener" class="btn btn-primary" style="font-size:13px;padding:9px 18px;margin-top:2px">立即填寫報名表單 →</a>
+        </div>
+        <div class="cd-grid">
+          <div class="cd-cell"><div class="n" id="c2d">--</div><div class="u">天</div></div>
+          <div class="cd-cell"><div class="n" id="c2h">--</div><div class="u">時</div></div>
+          <div class="cd-cell"><div class="n" id="c2m">--</div><div class="u">分</div></div>
+          <div class="cd-cell"><div class="n" id="c2s">--</div><div class="u">秒</div></div>
+        </div>
       </div>
     </div>
   </div>
@@ -682,8 +697,8 @@
         <h3>招生資訊</h3>
         <div class="sch-row"><span class="k">招生名額</span><span class="v">共 66 名（1 班 28 名、2 班 38 名，須經面試篩選）</span></div>
         <div class="sch-row"><span class="k">招生梯次</span><span class="v">共兩梯次（分 1、2 班開課）</span></div>
-        <div class="sch-row"><span class="k">報名截止</span><span class="v">1 班 2026/09/22｜2 班 另行公告</span></div>
-        <div class="sch-row"><span class="k">開訓日期</span><span class="v">1 班 2026/10/01｜2 班 預計農曆年後</span></div>
+        <div class="sch-row"><span class="k">報名截止</span><span class="v">1 班 2026/09/22｜2 班 <span id="c2DeadlineShort">另行公告</span></span></div>
+        <div class="sch-row"><span class="k">開訓日期</span><span class="v">1 班 2026/10/01｜2 班 <span id="c2OpenShort">預計農曆年後</span></span></div>
         <div class="sch-row"><span class="k">培訓期間</span><span class="v">共計兩個月。</span></div>
         <div class="sch-row"><span class="k">上課地點</span><span class="v">國立成功大學（教室另行公告）</span></div>
       </div>
@@ -708,9 +723,9 @@
       </div>
       <div class="sch-card reveal">
         <h3>青年AI實戰養成班 2 班</h3>
-        <div class="sch-row"><span class="k">報名截止</span><span class="v">另行公告</span></div>
-        <div class="sch-row"><span class="k">開訓日期</span><span class="v">延後至農曆年後（原訂 2026/12/21）</span></div>
-        <div class="sch-row"><span class="k">上課期間</span><span class="v">預計農曆年後開課，共兩個月（確切日期另行公告）。</span></div>
+        <div class="sch-row"><span class="k">報名截止</span><span class="v" id="c2DeadlineFull">另行公告</span></div>
+        <div class="sch-row"><span class="k">開訓日期</span><span class="v" id="c2OpenFull">延後至農曆年後（原訂 2026/12/21）</span></div>
+        <div class="sch-row"><span class="k">上課期間</span><span class="v" id="c2PeriodFull">預計農曆年後開課，共兩個月（確切日期另行公告）。</span></div>
         <div class="sch-row"><span class="k">培訓人數</span><span class="v">38 名</span></div>
         <div class="sch-row"><span class="k">應用次產業</span><span class="v">零售業</span></div>
       </div>
@@ -886,6 +901,56 @@
 </footer>
 
 <script>
+  /* =====================================================================
+     【交接設定 ─ 2 班開課日期】  ★ 接手的人只要改這一區就好 ★
+     ---------------------------------------------------------------------
+     2 班日期確定後，把開訓日期填進 CLASS2_OPEN_DATE（含年月日與時間）：
+         格式 "YYYY-MM-DDTHH:MM:SS"
+         例：2027/2/20 上午 9 點開訓  →  "2027-02-20T09:00:00"
+     報名截止日填進 CLASS2_DEADLINE（可留空 ""）：
+         格式 "YYYY-MM-DD"            例："2027-02-10"
+     課程結束日填進 CLASS2_END（可留空 ""）：
+         格式 "YYYY-MM-DD"            例："2027-03-31"
+
+     ● 全部留空 ""  → 網站維持「延期・待公告」狀態。
+     ● 填入開訓日期後 → 首屏會自動變成「報名表單開放中＋開課倒數」，
+                        跑馬燈與開班資訊表的 2 班欄位也會一起自動更新。
+     （改完存檔、重新上傳即可，其餘都不用動。）
+     ===================================================================== */
+  const CLASS2_OPEN_DATE = "2027-01-25T09:00:00";   // 開訓日期　例："2027-02-20T09:00:00"
+  const CLASS2_DEADLINE  = "";                       // 報名截止日，可留空　例："2027-02-10"
+  const CLASS2_END       = "2027-03-31";            // 課程結束日，可留空　例："2027-03-31"
+
+  // ↓↓↓ 以下為自動切換邏輯，一般情況不需更動 ↓↓↓
+  const C2_TARGET = CLASS2_OPEN_DATE ? new Date(CLASS2_OPEN_DATE).getTime() : NaN;
+  const C2_ACTIVE = !isNaN(C2_TARGET);
+  function c2fmt(s){
+    const d=new Date(s); if(isNaN(d.getTime()))return s;
+    const p=n=>String(n).padStart(2,'0');
+    return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate());
+  }
+  if(C2_ACTIVE){
+    const openStr=c2fmt(CLASS2_OPEN_DATE);
+    const endStr=CLASS2_END?c2fmt(CLASS2_END):'';
+    const periodStr=endStr?(openStr+' – '+endStr):('自 '+openStr+' 起，共約兩個月');
+    const hasDl=!!CLASS2_DEADLINE;
+    const dlShort=hasDl?c2fmt(CLASS2_DEADLINE):'報名開放中';
+    const dlFull=hasDl?('報名截止 '+c2fmt(CLASS2_DEADLINE)):'報名表單開放中（額滿為止）';
+    const set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
+    const pend=document.getElementById('c2Pending'),cd=document.getElementById('c2Countdown');
+    if(pend)pend.style.display='none';
+    if(cd)cd.style.display='';
+    set('c2Date',openStr);
+    set('c2Period2',periodStr);
+    set('c2OpenShort',openStr);
+    set('c2DeadlineShort',dlShort);
+    set('c2OpenFull',openStr+' 開課');
+    set('c2DeadlineFull',dlFull);
+    set('c2PeriodFull',periodStr+'（約兩個月）');
+    const tk=document.getElementById('c2Ticker');
+    if(tk)tk.innerHTML='<b>2 班報名表單開放中</b>！課程期間 '+periodStr+'，名額有限，立即報名！';
+  }
+
   // 公告跑馬燈：自動複製一份內容，讓捲動無縫銜接
   (function(){
     const track=document.getElementById('tickerTrack');
@@ -913,24 +978,20 @@
   },{threshold:.5});
   document.querySelectorAll('[data-count]').forEach(el=>cuObserved.observe(el));
 
-  // countdown (supports multiple)
-  const pad=n=>String(n).padStart(2,'0');
-  const cdItems=[...document.querySelectorAll('.cd-item')].map(el=>({
-    el,target:new Date(el.dataset.deadline).getTime(),
-    d:el.querySelector('[data-cd="d"]'),h:el.querySelector('[data-cd="h"]'),
-    m:el.querySelector('[data-cd="m"]'),s:el.querySelector('[data-cd="s"]')
-  }));
-  function tickCd(){
-    cdItems.forEach(it=>{
-      const diff=it.target-Date.now();
-      if(diff<=0){it.d.textContent=it.h.textContent=it.m.textContent=it.s.textContent='00';return;}
-      it.d.textContent=pad(Math.floor(diff/864e5));
-      it.h.textContent=pad(Math.floor(diff%864e5/36e5));
-      it.m.textContent=pad(Math.floor(diff%36e5/6e4));
-      it.s.textContent=pad(Math.floor(diff%6e4/1e3));
-    });
+  // 2 班倒數計時（僅在上方已填入 CLASS2_OPEN_DATE 時啟動）
+  if(C2_ACTIVE){
+    const pad=n=>String(n).padStart(2,'0');
+    const g=id=>document.getElementById(id);
+    function tickC2(){
+      const diff=C2_TARGET-Date.now();
+      if(diff<=0){['c2d','c2h','c2m','c2s'].forEach(i=>{if(g(i))g(i).textContent='00';});return;}
+      if(g('c2d'))g('c2d').textContent=pad(Math.floor(diff/864e5));
+      if(g('c2h'))g('c2h').textContent=pad(Math.floor(diff%864e5/36e5));
+      if(g('c2m'))g('c2m').textContent=pad(Math.floor(diff%36e5/6e4));
+      if(g('c2s'))g('c2s').textContent=pad(Math.floor(diff%6e4/1e3));
+    }
+    tickC2();setInterval(tickC2,1000);
   }
-  tickCd();setInterval(tickCd,1000);
 
   // FAQ accordion
   document.querySelectorAll('.faq-q').forEach(q=>{
